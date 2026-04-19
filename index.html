@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Matteflash — Từ điển toán EN · SV · VI</title>
+<meta name="description" content="Flashcards luyện thuật ngữ toán tiếng Anh – Thụy Điển – Việt cho kỳ thi ở Thụy Điển." />
+<meta name="theme-color" content="#0f172a" />
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --good: #16a34a;
+    --warn: #ea580c;
+    --shadow: 0 10px 30px -12px rgba(15, 23, 42, .18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1220;
+      --surface: #111a2e;
+      --surface-2: #162038;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #1f2a44;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a8a;
+      --good: #22c55e;
+      --warn: #fb923c;
+      --shadow: 0 10px 30px -12px rgba(0, 0, 0, .5);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 100%;
+  }
+  header h1 {
+    margin: 0 0 4px;
+    font-size: 1.4rem;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .row + .row { margin-top: 10px; }
+  label.field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  select, button, .chip {
+    font: inherit;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: transform .05s ease, background .15s ease, border-color .15s ease;
+  }
+  select:hover, button:hover, .chip:hover { border-color: var(--accent); }
+  button:active, .chip:active { transform: translateY(1px); }
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  button.good { background: var(--good); border-color: var(--good); color: #fff; }
+  button.warn { background: var(--warn); border-color: var(--warn); color: #fff; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .chip {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+  }
+  .chip input { accent-color: var(--accent); }
+  .chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .card {
+    perspective: 1200px;
+    height: clamp(220px, 42vh, 340px);
+    position: relative;
+    touch-action: manipulation;
+  }
+  .card-inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform .4s cubic-bezier(.2,.7,.2,1);
+  }
+  .card.flipped .card-inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 22px;
+    cursor: pointer;
+  }
+  .face.back { transform: rotateY(180deg); }
+  .face .tag {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .face .body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .face .prompt {
+    font-size: clamp(1.5rem, 5vw, 2rem);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .face .hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .translations {
+    display: grid;
+    gap: 10px;
+    align-self: stretch;
+    width: 100%;
+  }
+  .translations .line {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 10px;
+    align-items: baseline;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border-radius: 10px;
+  }
+  .translations .line.primary {
+    outline: 2px solid var(--accent);
+  }
+  .translations .lang {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .translations .value {
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (min-width: 520px) {
+    .controls { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  details summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 4px 0;
+  }
+  details[open] summary { margin-bottom: 8px; }
+  .empty {
+    text-align: center;
+    padding: 30px 12px;
+    color: var(--muted);
+  }
+  kbd {
+    font: 0.78rem/1 ui-monospace, Menlo, Consolas, monospace;
+    padding: 2px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  footer {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 8px;
+  }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Matteflash</h1>
+    <p>Flashcards thuật ngữ toán — English · Svenska · Tiếng Việt</p>
+  </header>
+
+  <section class="panel">
+    <div class="row">
+      <label class="field">
+        <span>Hỏi bằng</span>
+        <select id="from">
+          <option value="en">English</option>
+          <option value="sv" selected>Svenska</option>
+          <option value="vi">Tiếng Việt</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Trả lời bằng</span>
+        <select id="to">
+          <option value="en" selected>English</option>
+          <option value="sv">Svenska</option>
+          <option value="vi">Tiếng Việt</option>
+        </select>
+      </label>
+      <button id="swap" title="Đổi chiều">⇄</button>
+    </div>
+
+    <div class="row" style="margin-top: 12px;">
+      <span style="font-size: 0.9rem; color: var(--muted);">Chủ đề</span>
+      <button id="allTopics" class="chip">Tất cả</button>
+      <button id="noTopics" class="chip">Bỏ chọn</button>
+    </div>
+    <div id="topics" class="topics" style="margin-top: 8px;"></div>
+  </section>
+
+  <div class="meta">
+    <div id="progress">0 / 0 đã thuộc</div>
+    <div id="position">—</div>
+  </div>
+
+  <div id="card" class="card" aria-live="polite">
+    <div class="card-inner">
+      <div class="face front" id="front">
+        <div class="tag" id="frontTag">—</div>
+        <div class="body"><div class="prompt" id="frontText">—</div></div>
+        <div class="hint">Nhấn để lật · <kbd>Space</kbd></div>
+      </div>
+      <div class="face back" id="back">
+        <div class="tag" id="backTag">—</div>
+        <div class="body">
+          <div class="translations" id="backTrans"></div>
+        </div>
+        <div class="hint">Nhấn để lật lại</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="emptyState" class="empty" hidden>
+    Chưa có thẻ nào khớp bộ lọc. Hãy chọn thêm chủ đề.
+  </div>
+
+  <div class="controls">
+    <button id="prev" title="Trước (←)">◀ Trước</button>
+    <button id="flip" class="primary" title="Lật (Space)">Lật thẻ</button>
+    <button id="know" class="good" title="Đã thuộc (1 / →)">✓ Đã thuộc</button>
+    <button id="again" class="warn" title="Ôn lại (2)">↻ Ôn lại</button>
+  </div>
+
+  <div class="row" style="justify-content: space-between;">
+    <button id="shuffle">🔀 Xáo trộn</button>
+    <button id="reset" title="Xoá tiến độ đã lưu">Xoá tiến độ</button>
+  </div>
+
+  <details>
+    <summary>Phím tắt & mẹo</summary>
+    <ul style="margin: 4px 0 0 16px; padding: 0; color: var(--muted); font-size: 0.9rem;">
+      <li><kbd>Space</kbd> lật thẻ</li>
+      <li><kbd>→</kbd> / <kbd>1</kbd> đánh dấu đã thuộc và sang thẻ kế</li>
+      <li><kbd>←</kbd> quay về thẻ trước</li>
+      <li><kbd>2</kbd> đánh dấu "ôn lại"</li>
+      <li><kbd>S</kbd> xáo trộn</li>
+      <li>Nguồn: Từ điển toán EN·SV·VI. Tiến độ được lưu trên thiết bị này.</li>
+    </ul>
+  </details>
+
+  <footer>
+    Lycka till med provet! · <a href="https://github.com/huytranvn/matteflash" target="_blank" rel="noopener">mã nguồn</a>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  const LANG_LABEL = { en: "English", sv: "Svenska", vi: "Tiếng Việt" };
+  const STORAGE_KEY = "matteflash:v1";
+
+  const state = {
+    from: "sv",
+    to: "en",
+    topics: new Set(window.TOPICS.map(t => t.id)),
+    order: [],
+    index: 0,
+    flipped: false,
+    known: new Set(),
+  };
+
+  // Load persisted state
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    if (saved.from) state.from = saved.from;
+    if (saved.to) state.to = saved.to;
+    if (Array.isArray(saved.topics)) state.topics = new Set(saved.topics);
+    if (Array.isArray(saved.known)) state.known = new Set(saved.known);
+  } catch (_) {}
+
+  const $ = id => document.getElementById(id);
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      from: state.from,
+      to: state.to,
+      topics: Array.from(state.topics),
+      known: Array.from(state.known),
+    }));
+  }
+
+  function cardKey(c) {
+    return c.topic + "|" + c.en;
+  }
+
+  function buildDeck() {
+    const filtered = window.CARDS.filter(c => state.topics.has(c.topic));
+    const order = filtered.map((_, i) => i);
+    // Light shuffle: deterministic per session unless user presses shuffle
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    state.filtered = filtered;
+    state.order = order;
+    state.index = 0;
+    state.flipped = false;
+  }
+
+  function renderTopics() {
+    const host = $("topics");
+    host.innerHTML = "";
+    window.TOPICS.forEach(t => {
+      const active = state.topics.has(t.id);
+      const btn = document.createElement("button");
+      btn.className = "chip" + (active ? " active" : "");
+      btn.type = "button";
+      btn.innerHTML = `<span>${active ? "✓" : "◯"}</span><span>${t.label}</span>`;
+      btn.onclick = () => {
+        if (state.topics.has(t.id)) state.topics.delete(t.id);
+        else state.topics.add(t.id);
+        save();
+        renderTopics();
+        buildDeck();
+        render();
+      };
+      host.appendChild(btn);
+    });
+  }
+
+  function currentCard() {
+    if (!state.order.length) return null;
+    return state.filtered[state.order[state.index]];
+  }
+
+  function render() {
+    const total = state.filtered ? state.filtered.length : 0;
+    $("emptyState").hidden = total !== 0;
+    $("card").style.display = total === 0 ? "none" : "";
+    document.querySelector(".controls").style.opacity = total === 0 ? 0.4 : 1;
+
+    const c = currentCard();
+    if (!c) {
+      $("progress").textContent = "0 / 0 đã thuộc";
+      $("position").textContent = "—";
+      return;
+    }
+
+    const topic = window.TOPICS.find(t => t.id === c.topic);
+    $("frontTag").textContent = `${LANG_LABEL[state.from]} · ${topic ? topic.label : c.topic}`;
+    $("frontText").textContent = c[state.from];
+
+    $("backTag").textContent = `Bản dịch · ${topic ? topic.label : c.topic}`;
+    const backHost = $("backTrans");
+    backHost.innerHTML = "";
+    ["en", "sv", "vi"].forEach(lang => {
+      if (lang === state.from) return;
+      const row = document.createElement("div");
+      row.className = "line" + (lang === state.to ? " primary" : "");
+      row.innerHTML = `<div class="lang">${LANG_LABEL[lang]}</div><div class="value"></div>`;
+      row.querySelector(".value").textContent = c[lang];
+      backHost.appendChild(row);
+    });
+
+    $("card").classList.toggle("flipped", state.flipped);
+
+    const knownCount = state.filtered.filter(cc => state.known.has(cardKey(cc))).length;
+    $("progress").textContent = `${knownCount} / ${total} đã thuộc`;
+    $("position").textContent = `Thẻ ${state.index + 1} / ${total}`;
+  }
+
+  function flip() {
+    state.flipped = !state.flipped;
+    render();
+  }
+  function next() {
+    if (!state.order.length) return;
+    state.index = (state.index + 1) % state.order.length;
+    state.flipped = false;
+    render();
+  }
+  function prev() {
+    if (!state.order.length) return;
+    state.index = (state.index - 1 + state.order.length) % state.order.length;
+    state.flipped = false;
+    render();
+  }
+  function markKnown() {
+    const c = currentCard();
+    if (!c) return;
+    state.known.add(cardKey(c));
+    save();
+    next();
+  }
+  function markAgain() {
+    const c = currentCard();
+    if (!c) return;
+    state.known.delete(cardKey(c));
+    save();
+    next();
+  }
+  function shuffle() {
+    buildDeck();
+    render();
+  }
+
+  // Direction controls
+  $("from").addEventListener("change", e => {
+    state.from = e.target.value;
+    if (state.to === state.from) {
+      // pick any other
+      state.to = ["en", "sv", "vi"].find(l => l !== state.from);
+      $("to").value = state.to;
+    }
+    state.flipped = false;
+    save();
+    render();
+  });
+  $("to").addEventListener("change", e => {
+    state.to = e.target.value;
+    if (state.from === state.to) {
+      state.from = ["en", "sv", "vi"].find(l => l !== state.to);
+      $("from").value = state.from;
+    }
+    state.flipped = false;
+    save();
+    render();
+  });
+  $("swap").onclick = () => {
+    const a = state.from, b = state.to;
+    state.from = b; state.to = a;
+    $("from").value = state.from;
+    $("to").value = state.to;
+    state.flipped = false;
+    save();
+    render();
+  };
+
+  $("allTopics").onclick = () => {
+    state.topics = new Set(window.TOPICS.map(t => t.id));
+    save(); renderTopics(); buildDeck(); render();
+  };
+  $("noTopics").onclick = () => {
+    state.topics = new Set();
+    save(); renderTopics(); buildDeck(); render();
+  };
+
+  $("flip").onclick = flip;
+  $("prev").onclick = prev;
+  $("know").onclick = markKnown;
+  $("again").onclick = markAgain;
+  $("shuffle").onclick = shuffle;
+  $("reset").onclick = () => {
+    if (!confirm("Xoá toàn bộ tiến độ đã thuộc?")) return;
+    state.known = new Set();
+    save();
+    render();
+  };
+
+  $("card").addEventListener("click", (e) => {
+    if (e.target.closest("button")) return;
+    flip();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, select, textarea")) return;
+    if (e.key === " " || e.key === "Spacebar") { e.preventDefault(); flip(); }
+    else if (e.key === "ArrowRight" || e.key === "1") { e.preventDefault(); markKnown(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+    else if (e.key === "2") { e.preventDefault(); markAgain(); }
+    else if (e.key === "s" || e.key === "S") { e.preventDefault(); shuffle(); }
+  });
+
+  // Initial setup
+  $("from").value = state.from;
+  $("to").value = state.to;
+  renderTopics();
+  buildDeck();
+  render();
+})();
+</script>
+</body>
+</html>
